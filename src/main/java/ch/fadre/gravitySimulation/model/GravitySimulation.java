@@ -4,18 +4,12 @@ import javafx.geometry.Point3D;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Stream;
-
-import static java.util.stream.Collectors.toList;
 
 
 @SuppressWarnings("WeakerAccess")
 public class GravitySimulation {
 
     static final double GRAVITY_CONSTANT = 6.674 * 10E-11;
-    private static final int SINGLE_THREAD_OBJECT_LIMIT = 50;
-    private static final double ONE_THIRD = 1.0 / 3.0;
-    private static final double SPHERE_EQUATION_CONSTANT = 0.620350490899400;
 
     private List<SpaceObject> objects;
     private SimulationParameters parameters;
@@ -26,111 +20,85 @@ public class GravitySimulation {
     }
 
     void computeNextStep() {
-        SimulationParameters paramsForStep = parameters;
-        double currentTimeStep = paramsForStep.getTimeStep();
-        getStream().forEach(current -> {
-            Point3D gravitationalForce = computeGravityVector(current);
-            //v2 = a * (dt) + v1
-            Point3D newSpeed = gravitationalForce.multiply(currentTimeStep).add(current.getLastSpeed());
-            Point3D distance = newSpeed.multiply(currentTimeStep);
-            Point3D newPosition = current.getLastPosition().add(distance);
-            current.setPosition(newPosition);
-            current.setSpeed(newSpeed);
-        });
-        if (parameters.isMergeObjects()) {
-            objects.removeAll(computeObjectsToRemove());
+        boolean collisionFound = computeAccelerations();
+        double timeStep = parameters.getTimeStep();
+        for (int i = 0; i < objects.size(); i++) {
+            objects.get(i).move(timeStep);
         }
-
-        getStream().forEach(o -> o.setLastPosition(o.getPosition()));
-        getStream().forEach(o -> o.setLastSpeed(o.getSpeed()));
+        if (collisionFound && parameters.isMergeObjects()) {
+            mergeCollidedObjects();
+        }
     }
 
-    private List<SpaceObject> computeObjectsToRemove() {
-        List<SpaceObject> removed = new ArrayList<>();
-        getStream().filter(c -> !c.isRemoved()).forEach(current -> {
-                        List<SpaceObject> collidedWith = computeCollisionsOfCurrent(current);
-                        collidedWith.stream().forEach(other -> {
-                            if (current.getRadius() >= other.getRadius() && current.getMass() >= other.getMass()) {
-                                synchronized (this){
-                                    performCollision(current, other);
-
-                                    other.setRemoved(true);
-
-                                }
-                                removed.add(other);
-                            }
-                        });
-                    }
-        );
-        return removed;
+    /**
+     * Visits every pair once and applies the force to both bodies. Works on primitive values,
+     * because allocating vectors here dominates the run time of a step.
+     *
+     * @return true if at least one pair of bodies overlaps
+     */
+    private boolean computeAccelerations() {
+        for (int i = 0; i < objects.size(); i++) {
+            objects.get(i).resetAcceleration();
+        }
+        boolean collisionFound = false;
+        for (int i = 0; i < objects.size(); i++) {
+            SpaceObject body1 = objects.get(i);
+            for (int j = i + 1; j < objects.size(); j++) {
+                SpaceObject body2 = objects.get(j);
+                double squaredDistance = body1.squaredDistanceTo(body2);
+                collisionFound |= isCollided(body1, body2, squaredDistance);
+                double force = computeGravityBetweenBodies(body1, body2, squaredDistance);
+                if (force != 0) {
+                    body1.attract(body2, force / Math.sqrt(squaredDistance));
+                }
+            }
+        }
+        return collisionFound;
     }
 
-    private void performCollision(SpaceObject current, SpaceObject other) {
-        current.setMass(computeCollisionResultMass(current, other));
-        current.setRadius(computeCollisionResultRadius(current, other));
-        current.setSpeed(computeCollisionResultSpeed(current, other));
-    }
-
-    private Point3D computeCollisionResultSpeed(SpaceObject current, SpaceObject other) {
-        double m1 = current.getMass();
-        double m2 = other.getMass();
-
-        Point3D v1 = current.getLastSpeed();
-        Point3D v2 = other.getLastSpeed();
-
-        return v1.multiply(m1).add(v2.multiply(m2)).multiply(1.0 / (m1 + m2));
-    }
-
-    private double computeCollisionResultRadius(SpaceObject current, SpaceObject other) {
-        double newVolume = current.getVolume() + other.getVolume();
-        //V = 4/3 * PI * r^3 , solved to r = constant * V^1/3
-        return SPHERE_EQUATION_CONSTANT * Math.pow(newVolume, ONE_THIRD);
-    }
-
-    private double computeCollisionResultMass(SpaceObject current, SpaceObject other) {
-        return current.getMass() + other.getMass();
-    }
-
-
-    private List<SpaceObject> computeCollisionsOfCurrent(SpaceObject current) {
-        return getStream().filter(other -> other != current)
-                          .filter(other -> isCollided(current, other))
-                          .collect(toList());
+    private void mergeCollidedObjects() {
+        for (SpaceObject current : objects) {
+            for (SpaceObject other : objects) {
+                if (current != other && !current.isRemoved() && !other.isRemoved()
+                        && current.getRadius() >= other.getRadius() && current.getMass() >= other.getMass()
+                        && isCollided(current, other)) {
+                    current.absorb(other);
+                }
+            }
+        }
+        objects.removeIf(SpaceObject::isRemoved);
     }
 
     boolean isCollided(SpaceObject current, SpaceObject other) {
+        return isCollided(current, other, current.squaredDistanceTo(other));
+    }
+
+    private boolean isCollided(SpaceObject current, SpaceObject other, double squaredDistance) {
         double noCollisionDistance = current.getRadius() + other.getRadius();
-        double objectDistance = other.getLastPosition().distance(current.getLastPosition());
-        return objectDistance < noCollisionDistance;
+        return squaredDistance < noCollisionDistance * noCollisionDistance;
     }
 
-    private Stream<SpaceObject> getStream() {
-        if (objects.size() > SINGLE_THREAD_OBJECT_LIMIT) {
-            return objects.parallelStream();
-        } else {
-            return objects.stream();
-        }
-    }
-
+    /**
+     * @return the acceleration of the given body, which has to be part of this simulation
+     */
     Point3D computeGravityVector(SpaceObject current) {
-        List<Point3D> forces = objects.stream().filter(other -> current != other).map(other -> {
-            double force = computeGravityBetweenBodies(current, other);
-            Point3D direction = other.getLastPosition().subtract(current.getLastPosition());
-            //acceleration
-            return direction.normalize().multiply(force).multiply(1 / current.getMass());
-        }).collect(toList());
-        return forces.stream().reduce(Point3D::add).orElse(new Point3D(0, 0, 0));
+        computeAccelerations();
+        return current.getAcceleration();
     }
 
     double computeGravityBetweenBodies(SpaceObject inBody1, SpaceObject inBody2) {
-        double distance = inBody1.getLastPosition().distance(inBody2.getLastPosition());
-        double collisionDistance = inBody1.getRadius() + inBody2.getRadius();
-        if (distance < collisionDistance && parameters.isWeakenCollisions()) {
+        return computeGravityBetweenBodies(inBody1, inBody2, inBody1.squaredDistanceTo(inBody2));
+    }
+
+    private double computeGravityBetweenBodies(SpaceObject inBody1, SpaceObject inBody2, double squaredDistance) {
+        if (parameters.isWeakenCollisions() && isCollided(inBody1, inBody2, squaredDistance)) {
             return 0;
         }
-        double mass1 = inBody1.getMass();
-        double mass2 = inBody2.getMass();
-        return GRAVITY_CONSTANT * mass1 * mass2 / (distance * distance);
+        if (squaredDistance == 0) {
+            //same position, the force has no direction
+            return 0;
+        }
+        return GRAVITY_CONSTANT * inBody1.getMass() * inBody2.getMass() / squaredDistance;
     }
 
     public List<SpaceObject> getObjects() {
@@ -145,8 +113,8 @@ public class GravitySimulation {
         parameters = newParameters;
     }
 
-    void setNewObjects(List<SpaceObject> objects) {
-        this.objects = objects;
+    void setNewObjects(List<SpaceObject> newObjects) {
+        objects = new ArrayList<>(newObjects);
     }
 
     void addObject(SpaceObject spaceObject) {

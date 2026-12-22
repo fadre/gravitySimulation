@@ -95,7 +95,6 @@ public class ViewSimulation {
                         .collect(Collectors.toList());
                 viewObjects.removeAll(removedObjects);
                 removedObjects.forEach(toRemove -> {
-                    viewObjects.remove(toRemove);
                     simulationViewParent.getChildren().remove(toRemove.getShape());
                 });
                 viewObjects.forEach(s -> updateObjectPosition(s));

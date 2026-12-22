@@ -1,13 +1,13 @@
 package ch.fadre.gravitySimulation.model;
 
 import javafx.geometry.Point3D;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 
-import static org.hamcrest.core.Is.is;
-import static org.junit.Assert.assertThat;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.withinPercentage;
 
 public class GravitySimulationWeakCollisionsTest {
 
@@ -15,7 +15,7 @@ public class GravitySimulationWeakCollisionsTest {
     private SpaceObject spaceObject1;
     private SpaceObject spaceObject2;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         spaceObject1 = createObject(0, 0, 0, 10000);
         spaceObject2 = createObject(5, 5, 5, 10E7);
@@ -32,7 +32,7 @@ public class GravitySimulationWeakCollisionsTest {
 
         double force = gravitySimulation.computeGravityBetweenBodies(spaceObject1, spaceObject2);
 
-        assertThat(force, is(8.898666666666665));
+        assertThat(force).isCloseTo(8.898666666666665, withinPercentage(1E-10));
     }
 
     @Test
@@ -41,9 +41,9 @@ public class GravitySimulationWeakCollisionsTest {
         SpaceObject spaceObject2 = createObject(1, 0, 0, 1);
         Point3D forceVector = createNewSimulation(spaceObject1, spaceObject2).computeGravityVector(spaceObject1);
 
-        assertThat(forceVector.getX(), is(GravitySimulation.GRAVITY_CONSTANT));
-        assertThat(forceVector.getY(), is(0.0));
-        assertThat(forceVector.getZ(), is(0.0));
+        assertThat(forceVector.getX()).isEqualTo(GravitySimulation.GRAVITY_CONSTANT);
+        assertThat(forceVector.getY()).isEqualTo(0.0);
+        assertThat(forceVector.getZ()).isEqualTo(0.0);
     }
 
     private GravitySimulation createNewSimulation(SpaceObject spaceObject1, SpaceObject spaceObject2) {
@@ -56,9 +56,9 @@ public class GravitySimulationWeakCollisionsTest {
         SpaceObject spaceObject2 = createObject(-1, 0, 0, 1);
         Point3D forceVector = createNewSimulation(spaceObject1, spaceObject2).computeGravityVector(spaceObject1);
 
-        assertThat(forceVector.getX(), is(-GravitySimulation.GRAVITY_CONSTANT));
-        assertThat(forceVector.getY(), is(0.0));
-        assertThat(forceVector.getZ(), is(0.0));
+        assertThat(forceVector.getX()).isEqualTo(-GravitySimulation.GRAVITY_CONSTANT);
+        assertThat(forceVector.getY()).isEqualTo(0.0);
+        assertThat(forceVector.getZ()).isEqualTo(0.0);
     }
 
     @Test
@@ -68,9 +68,9 @@ public class GravitySimulationWeakCollisionsTest {
         GravitySimulation gravitySimulation = createNewSimulation(spaceObject1, spaceObject2);
         Point3D forceVector = gravitySimulation.computeGravityVector(spaceObject1);
 
-        assertThat(forceVector.getX(), is(1.4271243320635414E-9));
-        assertThat(forceVector.getY(), is(1.4271243320635414E-9));
-        assertThat(forceVector.getZ(), is(1.4271243320635414E-9));
+        assertThat(forceVector.getX()).isCloseTo(1.4271243320635414E-9, withinPercentage(1E-10));
+        assertThat(forceVector.getY()).isCloseTo(1.4271243320635414E-9, withinPercentage(1E-10));
+        assertThat(forceVector.getZ()).isCloseTo(1.4271243320635414E-9, withinPercentage(1E-10));
     }
 
     @Test
@@ -79,9 +79,9 @@ public class GravitySimulationWeakCollisionsTest {
         SpaceObject spaceObject2 = createObject(3, 0, 0, 6);
         Point3D forceVector = createNewSimulation(spaceObject1, spaceObject2).computeGravityVector(spaceObject1);
 
-        assertThat(forceVector.getX(), is(4.4493333333333343E-10));
-        assertThat(forceVector.getY(), is(0.0));
-        assertThat(forceVector.getZ(), is(0.0));
+        assertThat(forceVector.getX()).isEqualTo(4.4493333333333343E-10);
+        assertThat(forceVector.getY()).isEqualTo(0.0);
+        assertThat(forceVector.getZ()).isEqualTo(0.0);
     }
 
     private SpaceObject createObject(double inX, double inY, double inZ, double inMass) {
