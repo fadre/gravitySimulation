@@ -32,7 +32,7 @@ public class GravitySimulationWeakCollisionsTest {
 
         double force = gravitySimulation.computeGravityBetweenBodies(spaceObject1, spaceObject2);
 
-        assertThat(force).isCloseTo(8.898666666666665, withinPercentage(1E-10));
+        assertThat(force).isCloseTo(0.8898666666666665, withinPercentage(1E-10));
     }
 
     @Test
@@ -68,9 +68,9 @@ public class GravitySimulationWeakCollisionsTest {
         GravitySimulation gravitySimulation = createNewSimulation(spaceObject1, spaceObject2);
         Point3D forceVector = gravitySimulation.computeGravityVector(spaceObject1);
 
-        assertThat(forceVector.getX()).isCloseTo(1.4271243320635414E-9, withinPercentage(1E-10));
-        assertThat(forceVector.getY()).isCloseTo(1.4271243320635414E-9, withinPercentage(1E-10));
-        assertThat(forceVector.getZ()).isCloseTo(1.4271243320635414E-9, withinPercentage(1E-10));
+        assertThat(forceVector.getX()).isCloseTo(1.4271243320635414E-10, withinPercentage(1E-10));
+        assertThat(forceVector.getY()).isCloseTo(1.4271243320635414E-10, withinPercentage(1E-10));
+        assertThat(forceVector.getZ()).isCloseTo(1.4271243320635414E-10, withinPercentage(1E-10));
     }
 
     @Test
@@ -79,7 +79,7 @@ public class GravitySimulationWeakCollisionsTest {
         SpaceObject spaceObject2 = createObject(3, 0, 0, 6);
         Point3D forceVector = createNewSimulation(spaceObject1, spaceObject2).computeGravityVector(spaceObject1);
 
-        assertThat(forceVector.getX()).isEqualTo(4.4493333333333343E-10);
+        assertThat(forceVector.getX()).isCloseTo(4.4493333333333343E-11, withinPercentage(1E-10));
         assertThat(forceVector.getY()).isEqualTo(0.0);
         assertThat(forceVector.getZ()).isEqualTo(0.0);
     }

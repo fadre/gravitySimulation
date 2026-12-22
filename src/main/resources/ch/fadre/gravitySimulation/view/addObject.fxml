@@ -69,7 +69,7 @@
                   <Insets left="5.0" />
                </FlowPane.margin>
             </Label>
-            <TextField fx:id="mass" prefHeight="25.0" prefWidth="74.0" text="1000">
+            <TextField fx:id="mass" prefHeight="25.0" prefWidth="74.0" text="10000">
                <FlowPane.margin>
                   <Insets left="5.0" top="5.0" />
                </FlowPane.margin>
