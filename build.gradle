@@ -1,16 +1,49 @@
-group 'ch.fadre.gravitySimulation'
-version '1.0-SNAPSHOT'
+plugins {
+    id 'application'
+    id 'idea'
+    id 'org.openjfx.javafxplugin' version '0.1.0'
+}
 
-apply plugin: 'java'
-apply plugin: 'application'
-apply plugin: 'idea'
-
-mainClassName = "ch.fadre.gravitySimulation.Main"
+group = 'ch.fadre.gravitySimulation'
+version = '1.0-SNAPSHOT'
 
 repositories {
     mavenCentral()
 }
 
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+javafx {
+    version = '25.0.5.1'
+    modules = ['javafx.controls', 'javafx.fxml']
+}
+
 dependencies {
-    testCompile group: 'junit', name: 'junit', version: '4.11'
+    testImplementation 'junit:junit:4.13.2'
+}
+
+application {
+    mainClass = 'ch.fadre.gravitySimulation.Main'
+    // JavaFX loads native libraries
+    applicationDefaultJvmArgs = ['--enable-native-access=javafx.graphics']
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+// The javafx plugin only configures the run task. The packaged start scripts
+// need the bundled JavaFX jars on the module path as well.
+tasks.named('startScripts') {
+    defaultJvmOpts = ['--module-path=__LIB_DIR__',
+                      '--add-modules=javafx.controls,javafx.fxml',
+                      '--enable-native-access=javafx.graphics']
+    doLast {
+        unixScript.text = unixScript.text.replace('__LIB_DIR__', '\'"$APP_HOME"\'/lib')
+        windowsScript.text = windowsScript.text.replace('__LIB_DIR__', '%APP_HOME%\\lib')
+    }
 }
