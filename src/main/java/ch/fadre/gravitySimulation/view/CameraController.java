@@ -6,6 +6,7 @@ import javafx.scene.Group;
 import javafx.scene.PerspectiveCamera;
 import javafx.scene.Scene;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.input.ScrollEvent;
 import javafx.scene.shape.Shape3D;
 
 class CameraController implements FollowListener {
@@ -105,9 +106,23 @@ class CameraController implements FollowListener {
                 cameraXform2.t.setY(cameraXform2.t.getY() + mouseDeltaY * modifierFactor * modifier * 0.3);  // -
             }
         });
-        scene.setOnScroll(e -> camera.setTranslateX(Math.signum(e.getDeltaX()) * ZOOM_MULTIPLIER + camera.getTranslateX()));
-        scene.setOnScroll(e -> camera.setTranslateY(Math.signum(e.getDeltaX()) * ZOOM_MULTIPLIER + camera.getTranslateY()));
-        scene.setOnScroll(e -> camera.setTranslateZ(Math.signum(e.getDeltaX()) * ZOOM_MULTIPLIER + camera.getTranslateZ()));
+        scene.setOnScroll(e -> zoom(e, camera));
+    }
+
+    /**
+     * Moves the camera forward or backward. The step grows with the distance, so that large scenes
+     * do not need more turns of the mouse wheel than small ones.
+     */
+    private void zoom(ScrollEvent event, Camera camera) {
+        //some platforms report the wheel as horizontal while shift is pressed
+        boolean vertical = event.getDeltaY() != 0;
+        double delta = vertical ? event.getDeltaY() : event.getDeltaX();
+        double pixelsPerNotch = vertical ? event.getMultiplierY() : event.getMultiplierX();
+        if (delta == 0 || pixelsPerNotch == 0) {
+            return;
+        }
+        double step = Math.max(ZOOM_MULTIPLIER, Math.abs(camera.getTranslateZ()) * 0.1);
+        camera.setTranslateZ(camera.getTranslateZ() + delta / pixelsPerNotch * step);
     }
 
     private void handleKeyboard(Scene scene, Camera camera) {
