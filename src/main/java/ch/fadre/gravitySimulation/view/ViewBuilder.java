@@ -2,13 +2,16 @@ package ch.fadre.gravitySimulation.view;
 
 import ch.fadre.gravitySimulation.SimulationController;
 import ch.fadre.gravitySimulation.model.ModelSimulation;
+import ch.fadre.gravitySimulation.model.Scenario;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
 import javafx.scene.*;
+import javafx.scene.control.MenuBar;
 import javafx.scene.control.TitledPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 
 import java.io.IOException;
@@ -19,13 +22,15 @@ public class ViewBuilder {
 
     private CameraController cameraController;
 
-    public Scene createScene(ModelSimulation modelSimulation, SimulationController controller) throws IOException {
+    public Scene createScene(SimulationController controller) throws IOException {
         Group viewRoot = createViewRoot();
-        ViewSimulation viewSimulation = createViewSimulation(modelSimulation,viewRoot);
+        ViewSimulation viewSimulation = createViewSimulation(controller.getModelSimulation(), viewRoot);
         controller.setViewSimulation(viewSimulation);
         HBox hBox = new HBox();
-        Scene scene = new Scene(hBox);
-        SubScene simulationScene = createSubSceneContent(viewRoot, scene);
+        MenuBar menuBar = new ScenarioMenu(controller).createMenuBar();
+        Scene scene = new Scene(new VBox(menuBar, hBox));
+        SubScene simulationScene = createSubSceneContent(viewRoot, scene, controller.getScenario());
+        controller.addScenarioListener(s -> cameraController.setCameraDistance(s.getCameraDistance()));
 
         Pane simulationPane = new Pane(simulationScene);
         Pane controls = buildControls(controller);
@@ -35,7 +40,7 @@ public class ViewBuilder {
         stackPane.setAlignment(Pos.BOTTOM_RIGHT);
         hBox.getChildren().addAll(controls, stackPane);
 
-        simulationScene.heightProperty().bind(scene.heightProperty());
+        simulationScene.heightProperty().bind(scene.heightProperty().subtract(menuBar.heightProperty()));
         simulationScene.widthProperty().bind(scene.widthProperty());
         return scene;
     }
@@ -48,6 +53,8 @@ public class ViewBuilder {
         controlsController.addResetListener(controller::resetScene);
         controlsController.addCameraResetListener(cameraController::resetCamera);
         controller.addParameterListener(controlsController::updateParams);
+        controlsController.showDescription(controller.getScenario());
+        controller.addScenarioListener(controlsController::showDescription);
         return myPane;
     }
 
@@ -61,11 +68,11 @@ public class ViewBuilder {
         return myPane;
     }
 
-    private SubScene createSubSceneContent(Group simulation3d, Scene scene) {
+    private SubScene createSubSceneContent(Group simulation3d, Scene scene, Scenario scenario) {
         // Build the Scene Graph
         SubScene simulationScene = new SubScene(simulation3d, 200, 200, true, SceneAntialiasing.BALANCED);
         simulationScene.setFill(Color.DARKGRAY);
-        cameraController = new CameraController();
+        cameraController = new CameraController(scenario.getCameraDistance());
         Camera camera = cameraController.createCamera();
         cameraController.handleSceneEvents(scene, camera);
         simulationScene.setCamera(camera);

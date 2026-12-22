@@ -11,7 +11,6 @@ import javafx.scene.shape.Shape3D;
 class CameraController implements FollowListener {
 
     private static final int ZOOM_MULTIPLIER = 10;
-    private static final double CAMERA_DISTANCE = 150;
     private static final double SHIFT_MULTIPLIER = 10;
 
     private final Xform cameraXform = new Xform();
@@ -25,10 +24,15 @@ class CameraController implements FollowListener {
     private double mouseDeltaX;
     private double mouseDeltaY;
     private Camera camera;
+    private double cameraDistance;
 
     private ChangeListener<Number> currentListener;
     private Shape3D currentShape;
 
+
+    CameraController(double cameraDistance) {
+        this.cameraDistance = cameraDistance;
+    }
 
     Camera createCamera() {
         camera = new PerspectiveCamera(true);
@@ -60,7 +64,9 @@ class CameraController implements FollowListener {
         cameraXform.rotateX.setAngle(40);
         cameraXform.rotateY.setAngle(320.0);
         cameraXform3.setRotateZ(180.0);
-        inCamera.setTranslateZ(-CAMERA_DISTANCE);
+        cameraXform2.t.setX(0.0);
+        cameraXform2.t.setY(0.0);
+        inCamera.setTranslateZ(-cameraDistance);
     }
 
     private void handleMouse(Scene scene, Camera camera) {
@@ -172,6 +178,11 @@ class CameraController implements FollowListener {
         return sign;
     }
 
+    void setCameraDistance(double newCameraDistance) {
+        cameraDistance = newCameraDistance;
+        resetCamera();
+    }
+
     public void resetCamera() {
         setInitialPosition(camera);
     }
@@ -190,9 +201,13 @@ class CameraController implements FollowListener {
 
     @Override
     public void unFollow() {
+        if (currentShape == null) {
+            return;
+        }
         currentShape.translateXProperty().removeListener(currentListener);
         currentShape.translateYProperty().removeListener(currentListener);
         currentShape.translateZProperty().removeListener(currentListener);
+        currentShape = null;
     }
 
     private ChangeListener<Number> createListener(Shape3D shape) {

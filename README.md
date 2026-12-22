@@ -12,6 +12,10 @@ Requires Java 25. If it is not installed, Gradle downloads a matching JDK (Gradl
 * Run: `./gradlew run`
 * Build and test: `./gradlew build`
 
+## Configurations
+
+The *Configuration* menu loads one of the available configurations and starts the simulation from the beginning, for example an approximate model of the solar system.
+
 Navigation in Scene:
 
 * Move forward: W, (or Ctrl + Up)

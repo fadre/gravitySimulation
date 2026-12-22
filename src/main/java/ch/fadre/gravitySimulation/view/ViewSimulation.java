@@ -10,6 +10,7 @@ import javafx.geometry.Point3D;
 import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.paint.Color;
+import javafx.scene.paint.Material;
 import javafx.scene.paint.PhongMaterial;
 import javafx.scene.shape.Shape3D;
 import javafx.scene.shape.Sphere;
@@ -26,6 +27,7 @@ public class ViewSimulation {
     private AnimationTimer animationTimer;
     private Group simulationViewParent;
     private List<ViewObject> viewObjects;
+    private ViewObject selectedObject;
 
     private long lastFrameTimeStamp;
     private DoubleProperty fpsProperty = new SimpleDoubleProperty(0);
@@ -58,22 +60,29 @@ public class ViewSimulation {
         shape.setTranslateX(lastPosition.getX());
         shape.setTranslateY(lastPosition.getY());
         shape.setTranslateZ(lastPosition.getZ());
+        shape.setMaterial(createMaterial(o));
         ViewObject viewObject = new ViewObject(o, shape);
         shape.setOnMouseClicked(event -> handleSelection(viewObject));
         return viewObject;
     }
 
     private void handleSelection(ViewObject viewObject) {
-        //reset all other selection
-        viewObjects.stream().filter(vo -> vo != viewObject).map(ViewObject::getShape).forEach(s -> s.setMaterial(null));
-        Shape3D selectedShape = viewObject.getShape();
-        if (selectedShape.getMaterial() == null) {
-            selectedShape.setMaterial(new PhongMaterial(Color.AQUAMARINE));
-            selectionListeners.forEach(l -> l.objectSelected(viewObject));
-        } else {
-            selectedShape.setMaterial(null);
-            selectionListeners.forEach(l -> l.objectSelected(null));
+        select(viewObject == selectedObject ? null : viewObject);
+    }
+
+    private void select(ViewObject viewObject) {
+        if (selectedObject != null) {
+            selectedObject.getShape().setMaterial(createMaterial(selectedObject.getSpaceObject()));
         }
+        selectedObject = viewObject;
+        if (viewObject != null) {
+            viewObject.getShape().setMaterial(new PhongMaterial(Color.AQUAMARINE));
+        }
+        selectionListeners.forEach(l -> l.objectSelected(viewObject));
+    }
+
+    private Material createMaterial(SpaceObject spaceObject) {
+        return spaceObject.getColor() == null ? null : new PhongMaterial(spaceObject.getColor());
     }
 
 
@@ -138,6 +147,7 @@ public class ViewSimulation {
     }
 
     public void setModelSimulation(ModelSimulation modelSimulation) {
+        select(null);
         removeAllObjects();
         viewObjects = createShapes(modelSimulation);
         simulationViewParent.getChildren().addAll(getShapes(viewObjects));

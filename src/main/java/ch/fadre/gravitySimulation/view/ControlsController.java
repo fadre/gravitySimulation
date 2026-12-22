@@ -4,6 +4,7 @@ import ch.fadre.gravitySimulation.IResetListener;
 import ch.fadre.gravitySimulation.SimulationController;
 import ch.fadre.gravitySimulation.model.GravitySimulation;
 import ch.fadre.gravitySimulation.model.ModelSimulation;
+import ch.fadre.gravitySimulation.model.Scenario;
 import ch.fadre.gravitySimulation.model.SimulationParameters;
 import javafx.beans.binding.Bindings;
 import javafx.fxml.FXML;
@@ -43,6 +44,8 @@ public class ControlsController {
     private CheckBox mergeObjectsCheckBox;
     @FXML
     private Label objectCountLabel;
+    @FXML
+    private Label scenarioDescriptionLabel;
 
     private ModelSimulation currentSimulation;
     private SimulationController simulationController;
@@ -126,7 +129,6 @@ public class ControlsController {
 
     public void resetButtonAction() {
         simulationResetListeners.forEach(IResetListener::reset);
-        lastStepCount = 0;
     }
 
     void addResetListener(IResetListener listener) {
@@ -134,9 +136,15 @@ public class ControlsController {
     }
 
     void updateParams(SimulationParameters newParameters) {
+        lastStepCount = 0;
+        timeStepSlider.setMax(Math.max(timeStepSlider.getMax(), newParameters.getTimeStep()));
         timeStepSlider.setValue(newParameters.getTimeStep());
         weakCollisionsCheckBox.selectedProperty().setValue(newParameters.isWeakenCollisions());
         mergeObjectsCheckBox.selectedProperty().setValue(newParameters.isMergeObjects());
+    }
+
+    void showDescription(Scenario scenario) {
+        scenarioDescriptionLabel.setText(scenario.getDescription());
     }
 
     public void resetCameraAction() {
