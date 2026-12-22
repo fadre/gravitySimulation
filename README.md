@@ -23,6 +23,7 @@ Navigation in Scene:
 * Move backward: S, (or Ctrl + Down)
 * Move left: A  (or Ctrl + Left)
 * Move right: D, (or Ctrl + Right)
+* Zoom: mouse wheel
 
 
 * Rotate-Z clockwise: Alt + A
