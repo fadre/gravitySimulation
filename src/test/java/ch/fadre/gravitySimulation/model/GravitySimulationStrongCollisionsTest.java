@@ -1,13 +1,12 @@
 package ch.fadre.gravitySimulation.model;
 
 import javafx.geometry.Point3D;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 
-import static org.hamcrest.core.Is.is;
-import static org.junit.Assert.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class GravitySimulationStrongCollisionsTest {
 
@@ -15,7 +14,7 @@ public class GravitySimulationStrongCollisionsTest {
     private SpaceObject spaceObject1;
     private SpaceObject spaceObject2;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         spaceObject1 = createObject(0, 0, 0, 10E6, 1);
         spaceObject2 = createObject(0, 0, 0.5, 1E6, 1);
@@ -33,7 +32,7 @@ public class GravitySimulationStrongCollisionsTest {
         double force = gravitySimulation.computeGravityBetweenBodies(spaceObject1, spaceObject2);
 
         //if bodies are close together, ignore force
-        assertThat(force, is(0.0));
+        assertThat(force).isEqualTo(0.0);
     }
 
 
@@ -47,9 +46,9 @@ public class GravitySimulationStrongCollisionsTest {
         SpaceObject spaceObject2 = createObject(-1, 0, 0, 1);
         Point3D forceVector = createNewSimulation(spaceObject1, spaceObject2).computeGravityVector(spaceObject1);
 
-        assertThat(forceVector.getX(), is(-0.0));
-        assertThat(forceVector.getY(), is(0.0));
-        assertThat(forceVector.getZ(), is(0.0));
+        assertThat(forceVector.getX()).isEqualTo(-0.0);
+        assertThat(forceVector.getY()).isEqualTo(0.0);
+        assertThat(forceVector.getZ()).isEqualTo(0.0);
     }
 
     @Test
@@ -59,9 +58,9 @@ public class GravitySimulationStrongCollisionsTest {
         GravitySimulation gravitySimulation = createNewSimulation(spaceObject1, spaceObject2);
         Point3D forceVector = gravitySimulation.computeGravityVector(spaceObject1);
 
-        assertThat(forceVector.getX(), is(0.0));
-        assertThat(forceVector.getY(), is(0.0));
-        assertThat(forceVector.getZ(), is(0.0));
+        assertThat(forceVector.getX()).isEqualTo(0.0);
+        assertThat(forceVector.getY()).isEqualTo(0.0);
+        assertThat(forceVector.getZ()).isEqualTo(0.0);
     }
 
     @Test
@@ -71,9 +70,9 @@ public class GravitySimulationStrongCollisionsTest {
         GravitySimulation gravitySimulation = createNewSimulation(spaceObject1, spaceObject2);
         Point3D forceVector = gravitySimulation.computeGravityVector(spaceObject1);
 
-        assertThat(forceVector.getX(), is(0.0041712500000000005));
-        assertThat(forceVector.getY(), is(0.0));
-        assertThat(forceVector.getZ(), is(0.0));
+        assertThat(forceVector.getX()).isEqualTo(0.0041712500000000005);
+        assertThat(forceVector.getY()).isEqualTo(0.0);
+        assertThat(forceVector.getZ()).isEqualTo(0.0);
     }
 
     @Test
@@ -82,9 +81,9 @@ public class GravitySimulationStrongCollisionsTest {
         SpaceObject spaceObject2 = createObject(3, 0, 0, 6);
         Point3D forceVector = createNewSimulation(spaceObject1, spaceObject2).computeGravityVector(spaceObject1);
 
-        assertThat(forceVector.getX(), is(4.4493333333333343E-10));
-        assertThat(forceVector.getY(), is(0.0));
-        assertThat(forceVector.getZ(), is(0.0));
+        assertThat(forceVector.getX()).isEqualTo(4.4493333333333343E-10);
+        assertThat(forceVector.getY()).isEqualTo(0.0);
+        assertThat(forceVector.getZ()).isEqualTo(0.0);
     }
 
     @Test
@@ -93,7 +92,7 @@ public class GravitySimulationStrongCollisionsTest {
         SpaceObject object1 = createObject(0.0, 0.0, 0.0, 0.1,1);
         SpaceObject object2 = createObject(0.0, 2.2, 0.0, 0.1,1);
 
-        assertFalse(gravitySimulation.isCollided(object1, object2));
+        assertThat(gravitySimulation.isCollided(object1, object2)).isFalse();
     }
 
     @Test
@@ -102,7 +101,7 @@ public class GravitySimulationStrongCollisionsTest {
         SpaceObject object1 = createObject(0.0, 0.0, 0.0, 0.1,1);
         SpaceObject object2 = createObject(0.0, 1.8, 0.0, 0.1,1);
 
-        assertTrue(gravitySimulation.isCollided(object1, object2));
+        assertThat(gravitySimulation.isCollided(object1, object2)).isTrue();
     }
 
 
@@ -112,7 +111,7 @@ public class GravitySimulationStrongCollisionsTest {
         SpaceObject object1 = createObject(0.0, 0.0, 0.0, 0.1,1);
         SpaceObject object2 = createObject(0.0, 2.0, 0.0, 0.1,1);
 
-        assertFalse(gravitySimulation.isCollided(object1, object2));
+        assertThat(gravitySimulation.isCollided(object1, object2)).isFalse();
     }
 
     private SpaceObject createObject(double inX, double inY, double inZ, double inMass) {
