@@ -1,6 +1,7 @@
 package ch.fadre.gravitySimulation.model;
 
 import javafx.geometry.Point3D;
+import javafx.scene.paint.Color;
 
 public class SpaceObject {
 
@@ -27,6 +28,10 @@ public class SpaceObject {
 
     private boolean removed = false;
 
+    //optional, null if not set
+    private String name;
+    private Color color;
+
     public SpaceObject(double radius) {
         this.radius = radius;
     }
@@ -43,6 +48,8 @@ public class SpaceObject {
         SpaceObject copy = new SpaceObject(radius, mass);
         copy.setLastPosition(getLastPosition());
         copy.setLastSpeed(getLastSpeed());
+        copy.setName(name);
+        copy.setColor(color);
         return copy;
     }
 
@@ -151,5 +158,21 @@ public class SpaceObject {
 
     public boolean isRemoved() {
         return removed;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public Color getColor() {
+        return color;
+    }
+
+    public void setColor(Color color) {
+        this.color = color;
     }
 }
