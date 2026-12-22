@@ -46,7 +46,9 @@ public class SimulationController {
 
     public void addObject(SpaceObject newObject){
         modelSimulation.addObject(newObject);
-        viewSimulation.addObject(newObject);
+        if(viewSimulation != null){
+            viewSimulation.addObject(newObject);
+        }
     }
 
     public ModelSimulation getModelSimulation() {

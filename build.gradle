@@ -1,6 +1,7 @@
 plugins {
     id 'application'
     id 'idea'
+    id 'jacoco'
     id 'org.openjfx.javafxplugin' version '0.1.0'
 }
 
@@ -37,6 +38,22 @@ application {
 
 tasks.named('test') {
     useJUnitPlatform()
+    finalizedBy 'jacocoTestReport'
+}
+
+jacoco {
+    toolVersion = '0.8.16'
+}
+
+tasks.named('jacocoTestReport') {
+    dependsOn 'test'
+    reports {
+        csv.required = true
+    }
+    // only the simulation logic, the UI is not covered by unit tests
+    classDirectories.setFrom(sourceSets.main.output.classesDirs.asFileTree.matching {
+        exclude '**/view/**', '**/Main.class'
+    })
 }
 
 tasks.withType(JavaCompile).configureEach {

@@ -11,6 +11,7 @@ Requires Java 25. If it is not installed, Gradle downloads a matching JDK (Gradl
 
 * Run: `./gradlew run`
 * Build and test: `./gradlew build`
+* Coverage of the simulation logic (without the UI): `build/reports/jacoco/test/html/index.html` after a build
 
 ## Configurations
 

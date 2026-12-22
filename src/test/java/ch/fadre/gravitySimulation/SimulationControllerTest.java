@@ -3,6 +3,7 @@ package ch.fadre.gravitySimulation;
 import ch.fadre.gravitySimulation.model.ModelSimulation;
 import ch.fadre.gravitySimulation.model.Scenario;
 import ch.fadre.gravitySimulation.model.SpaceObject;
+import javafx.geometry.Point3D;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -56,5 +57,31 @@ public class SimulationControllerTest {
         assertThat(simulation.getCurrentParameters().getTimeStep()).isEqualTo(0.1);
         assertThat(simulation.getGravitySimulation().getObjects()).extracting(SpaceObject::getName)
                 .startsWith("Sun", "Mercury").hasSize(9);
+    }
+
+    @Test
+    public void resetNotifiesParameterListeners() throws Exception {
+        List<Double> timeSteps = new ArrayList<>();
+        controller.addParameterListener(p -> timeSteps.add(p.getTimeStep()));
+        controller.startSimulation();
+        simulation.setTimeStep(0.7);
+
+        controller.resetScene();
+
+        assertThat(timeSteps).containsExactly(0.01);
+    }
+
+    @Test
+    public void resetRemovesAddedObjects() throws Exception {
+        controller.startSimulation();
+        SpaceObject added = new SpaceObject();
+        added.setLastPosition(new Point3D(1000, 0, 0));
+        controller.addObject(added);
+        Thread.sleep(50);
+        assertThat(simulation.getGravitySimulation().getObjects()).contains(added);
+
+        controller.resetScene();
+
+        assertThat(simulation.getGravitySimulation().getObjects()).doesNotContain(added);
     }
 }

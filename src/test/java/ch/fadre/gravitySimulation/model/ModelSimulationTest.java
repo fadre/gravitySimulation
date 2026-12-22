@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.withinPercentage;
 
 public class ModelSimulationTest {
 
@@ -58,5 +59,62 @@ public class ModelSimulationTest {
 
         assertThat(simulation.getGravitySimulation().getObjects()).contains(added);
         assertThat(simulation.getGravitySimulation().getParameters().getTimeStep()).isEqualTo(0.5);
+    }
+
+    @Test
+    public void objectsCannotBeReplacedWhileRunning() {
+        simulation.startSimulation();
+
+        simulation.setNewObjects(List.of(new SpaceObject()));
+
+        assertThat(simulation.getObjectCount()).isEqualTo(5);
+    }
+
+    @Test
+    public void replacingObjectsDiscardsPendingAdditions() throws Exception {
+        simulation.addObject(new SpaceObject());
+        simulation.setNewObjects(List.of(new SpaceObject()));
+
+        simulation.startSimulation();
+        Thread.sleep(50);
+        simulation.stop();
+
+        assertThat(simulation.getObjectCount()).isEqualTo(1);
+    }
+
+    @Test
+    public void simulatedTimeMatchesStepsAndTimeStep() throws Exception {
+        simulation.startSimulation();
+        Thread.sleep(50);
+        simulation.stop();
+
+        long steps = simulation.getSimulationStepCount();
+        assertThat(steps).isPositive();
+        assertThat(simulation.getSimulatedTime()).isCloseTo(steps * 0.01, withinPercentage(1E-6));
+    }
+
+    @Test
+    public void nothingChangesAfterStop() throws Exception {
+        simulation.startSimulation();
+        simulation.stop();
+        long steps = simulation.getSimulationStepCount();
+
+        Thread.sleep(30);
+
+        assertThat(simulation.getSimulationStepCount()).isEqualTo(steps);
+    }
+
+    @Test
+    public void stopWithoutStartReturns() {
+        simulation.stop();
+
+        assertThat(simulation.getSimulationStepCount()).isZero();
+    }
+
+    @Test
+    public void currentParametersCannotBeModifiedFromOutside() {
+        simulation.getCurrentParameters().setTimeStep(42);
+
+        assertThat(simulation.getCurrentParameters().getTimeStep()).isEqualTo(0.01);
     }
 }
