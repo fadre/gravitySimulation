@@ -11,7 +11,7 @@ public class ResetHandler {
 
     public void init(ModelSimulation modelSimulation) {
         simulationParameters = modelSimulation.getCurrentParameters().copy();
-        initialObjects = modelSimulation.getGravitySimulation().getObjects().stream().map(this::createCopy).collect(toList());
+        initialObjects = modelSimulation.getGravitySimulation().getObjects().stream().map(SpaceObject::copy).collect(toList());
     }
 
     public SimulationParameters getInitialSimulationParameters() {
@@ -20,15 +20,6 @@ public class ResetHandler {
 
     public List<SpaceObject> getInitialObjects() {
         return initialObjects;
-    }
-
-    private SpaceObject createCopy(SpaceObject spaceObject){
-        SpaceObject copy = new SpaceObject(spaceObject.getRadius(), spaceObject.getMass());
-        copy.setPosition(spaceObject.getPosition());
-        copy.setLastPosition(spaceObject.getLastPosition());
-        copy.setSpeed(spaceObject.getSpeed());
-        copy.setLastSpeed(spaceObject.getLastSpeed());
-        return copy;
     }
 }
 

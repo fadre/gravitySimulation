@@ -90,7 +90,7 @@ public class ControlsController {
                 simulationStepsLabel.setText(formatSimulationSteps(computeSimulationStepsPerSecond(currentSimulation.getSimulationStepCount())));
             }
             objectCountLabel.setText(String.valueOf(currentSimulation.getObjectCount()));
-            simulatedTimeLabel.setText(String.format("%.2f", currentSimulation.getSimulatedTime().doubleValue()) + " s");
+            simulatedTimeLabel.setText(String.format("%.2f", currentSimulation.getSimulatedTime()) + " s");
             changeCount++;
         });
     }
