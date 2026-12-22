@@ -9,7 +9,8 @@ import java.util.List;
 @SuppressWarnings("WeakerAccess")
 public class GravitySimulation {
 
-    static final double GRAVITY_CONSTANT = 6.674 * 10E-11;
+    //in m^3 / (kg * s^2)
+    static final double GRAVITY_CONSTANT = 6.674E-11;
 
     private List<SpaceObject> objects;
     private SimulationParameters parameters;

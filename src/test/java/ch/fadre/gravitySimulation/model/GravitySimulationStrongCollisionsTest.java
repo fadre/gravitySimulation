@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Arrays;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.withinPercentage;
 
 public class GravitySimulationStrongCollisionsTest {
 
@@ -70,7 +71,7 @@ public class GravitySimulationStrongCollisionsTest {
         GravitySimulation gravitySimulation = createNewSimulation(spaceObject1, spaceObject2);
         Point3D forceVector = gravitySimulation.computeGravityVector(spaceObject1);
 
-        assertThat(forceVector.getX()).isEqualTo(0.0041712500000000005);
+        assertThat(forceVector.getX()).isCloseTo(0.00041712500000000005, withinPercentage(1E-10));
         assertThat(forceVector.getY()).isEqualTo(0.0);
         assertThat(forceVector.getZ()).isEqualTo(0.0);
     }
@@ -81,7 +82,7 @@ public class GravitySimulationStrongCollisionsTest {
         SpaceObject spaceObject2 = createObject(3, 0, 0, 6);
         Point3D forceVector = createNewSimulation(spaceObject1, spaceObject2).computeGravityVector(spaceObject1);
 
-        assertThat(forceVector.getX()).isEqualTo(4.4493333333333343E-10);
+        assertThat(forceVector.getX()).isCloseTo(4.4493333333333343E-11, withinPercentage(1E-10));
         assertThat(forceVector.getY()).isEqualTo(0.0);
         assertThat(forceVector.getZ()).isEqualTo(0.0);
     }
