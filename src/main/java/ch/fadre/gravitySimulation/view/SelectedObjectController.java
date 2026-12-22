@@ -42,6 +42,16 @@ public class SelectedObjectController implements ObjectSelectionListener {
     private List<FollowListener> followListenerList = new ArrayList<>();
 
 
+    @FXML
+    private void initialize() {
+        followCheckbox.selectedProperty().addListener((observable, oldValue, newValue) -> {
+            followListenerList.forEach(FollowListener::unFollow);
+            if (newValue) {
+                followListenerList.forEach(l -> l.followWithCamera(currentSelection));
+            }
+        });
+    }
+
     private String createPositionString(Shape3D obj) {
         return format3D(obj.getTranslateX(), obj.getTranslateY(), obj.getTranslateZ());
     }
@@ -63,6 +73,7 @@ public class SelectedObjectController implements ObjectSelectionListener {
     @Override
     public void objectSelected(ViewObject selectedObject) {
         removeListenerFromPrevious();
+        followListenerList.forEach(FollowListener::unFollow);
         currentSelection = selectedObject;
         if (selectedObject != null) {
             Shape3D selectedShape = selectedObject.getShape();
@@ -74,19 +85,18 @@ public class SelectedObjectController implements ObjectSelectionListener {
                 massLabel.setText(String.format("%G",spaceObject.getMass()) + " kg");
                 radiusLabel.setText(String.format("%.2f",spaceObject.getRadius()) + " m");
             };
-            followCheckbox.selectedProperty().addListener((observable, oldValue, newValue) -> {
-                if(newValue){
-                    followListenerList.forEach(l -> l.followWithCamera(selectedObject));
-                } else {
-                    followListenerList.forEach(FollowListener::unFollow);
-                }
-            });
+            if (followCheckbox.isSelected()) {
+                followListenerList.forEach(l -> l.followWithCamera(selectedObject));
+            }
+            selectedObjectPane.setText(selectedObject.getSpaceObject().getName() == null
+                    ? "Selected Object" : selectedObject.getSpaceObject().getName());
             positionListener = shapeListener;
             selectedShape.translateXProperty().addListener(shapeListener);
             selectedShape.translateYProperty().addListener(shapeListener);
             selectedShape.translateZProperty().addListener(shapeListener);
             selectedObjectPane.setVisible(true);
         } else {
+            followCheckbox.setSelected(false);
             selectedObjectPane.setVisible(false);
         }
 

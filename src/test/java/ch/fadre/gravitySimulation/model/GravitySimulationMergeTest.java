@@ -53,6 +53,37 @@ public class GravitySimulationMergeTest {
         assertThat(simulation.getObjects()).hasSize(2);
     }
 
+    @Test
+    public void objectsThatDoNotTouchAreNotMerged() {
+        GravitySimulation simulation = new GravitySimulation(
+                List.of(createObject(0, 1, 1, Point3D.ZERO), createObject(2.1, 1, 1, Point3D.ZERO)), PARAMETERS);
+
+        simulation.computeNextStep();
+
+        assertThat(simulation.getObjects()).hasSize(2);
+    }
+
+    @Test
+    public void mergeNeedsAnObjectThatIsLargerAndHeavier() {
+        SpaceObject smallButHeavy = createObject(0, 1, 100, Point3D.ZERO);
+        SpaceObject largeButLight = createObject(1, 2, 1, Point3D.ZERO);
+        GravitySimulation simulation = new GravitySimulation(List.of(smallButHeavy, largeButLight), PARAMETERS);
+
+        simulation.computeNextStep();
+
+        assertThat(simulation.getObjects()).hasSize(2);
+    }
+
+    @Test
+    public void mergeWorksWithImmutableListsAfterReplacingObjects() {
+        GravitySimulation simulation = new GravitySimulation(List.of(), PARAMETERS);
+        simulation.setNewObjects(List.of(createObject(0, 1, 1, Point3D.ZERO), createObject(1, 1, 1, Point3D.ZERO)));
+
+        simulation.computeNextStep();
+
+        assertThat(simulation.getObjects()).hasSize(1);
+    }
+
     private SpaceObject createObject(double x, double radius, double mass, Point3D speed) {
         SpaceObject spaceObject = new SpaceObject(radius, mass);
         spaceObject.setLastPosition(new Point3D(x, 0, 0));
