@@ -40,6 +40,17 @@ public class GravitySimulationPhysicsTest {
     }
 
     @Test
+    public void realValuesOfTheEarthResultInItsSurfaceGravity() {
+        double earthRadius = 6.371E6;
+        SpaceObject earth = createObject(Point3D.ZERO, 5.972E24, Point3D.ZERO);
+        SpaceObject apple = createObject(new Point3D(0, earthRadius, 0), 0.1, Point3D.ZERO);
+
+        Point3D acceleration = createSimulation(1, earth, apple).computeGravityVector(apple);
+
+        assertThat(acceleration.getY()).isCloseTo(-9.82, withinPercentage(0.1));
+    }
+
+    @Test
     public void forcesOfSeveralObjectsAreAdded() {
         SpaceObject center = createObject(Point3D.ZERO, 1, Point3D.ZERO);
         GravitySimulation simulation = createSimulation(1, center,
