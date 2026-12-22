@@ -5,6 +5,13 @@ JavaFx based gravity simulation that simulates bodies that affect each other by 
 
 ![Screenshot](/docs/UI.png)
 
+## Build and run
+
+Requires Java 25. If it is not installed, Gradle downloads a matching JDK (Gradle itself needs Java 17 or newer to start).
+
+* Run: `./gradlew run`
+* Build and test: `./gradlew build`
+
 Navigation in Scene:
 
 * Move forward: W, (or Ctrl + Up)
